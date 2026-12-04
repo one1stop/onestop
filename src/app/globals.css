@@ -1,0 +1,213 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ── FullCalendar Dark Theme Overrides ─────────────────────────────────────── */
+.custom-fullcalendar-container .fc {
+  --fc-page-bg-color: transparent;
+  --fc-neutral-bg-color: rgba(24, 24, 27, 0.5);
+  --fc-neutral-text-color: #a1a1aa;
+  --fc-border-color: rgba(39, 39, 42, 0.9);
+  --fc-today-bg-color: rgba(139, 92, 246, 0.08);
+  font-family: inherit;
+}
+
+/* Toolbar & Header */
+.custom-fullcalendar-container .fc .fc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.custom-fullcalendar-container .fc .fc-toolbar-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.025em;
+}
+
+.custom-fullcalendar-container .fc .fc-button {
+  background-color: #27272a;
+  border: 1px solid #3f3f46;
+  color: #e4e4e7;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.45rem 0.85rem;
+  border-radius: 0.75rem;
+  transition: all 0.15s ease-in-out;
+  box-shadow: none;
+  text-transform: capitalize;
+}
+
+.custom-fullcalendar-container .fc .fc-button:hover {
+  background-color: #3f3f46;
+  border-color: #52525b;
+  color: #ffffff;
+}
+
+.custom-fullcalendar-container .fc .fc-button-primary:not(:disabled).fc-button-active,
+.custom-fullcalendar-container .fc .fc-button-primary:not(:disabled):active {
+  background-color: #7c3aed !important;
+  border-color: #8b5cf6 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+}
+
+.custom-fullcalendar-container .fc .fc-button-group {
+  gap: 0.25rem;
+  border-radius: 0.75rem;
+  background-color: #18181b;
+  padding: 0.2rem;
+  border: 1px solid #27272a;
+}
+
+.custom-fullcalendar-container .fc .fc-button-group > .fc-button {
+  border-radius: 0.6rem !important;
+  border: none;
+}
+
+/* Day grid headers (Sun, Mon, Tue...) */
+.custom-fullcalendar-container .fc th {
+  padding: 0.75rem 0;
+  background-color: #18181b;
+  color: #71717a;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-color: #27272a;
+}
+
+/* Day cells */
+.custom-fullcalendar-container .fc-theme-standard td,
+.custom-fullcalendar-container .fc-theme-standard th {
+  border-color: #27272a;
+}
+
+.custom-fullcalendar-container .fc .fc-daygrid-day-number {
+  color: #a1a1aa;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 0.5rem;
+}
+
+.custom-fullcalendar-container .fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
+  color: #c4b5fd;
+  font-weight: 700;
+  background-color: rgba(139, 92, 246, 0.2);
+  border-radius: 0.5rem;
+}
+
+/* Events Styling */
+.custom-fullcalendar-container .fc-event {
+  border-radius: 0.5rem;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 0.15rem 0.2rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.custom-fullcalendar-container .fc-event:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+.custom-fullcalendar-container .fc-event.event-running {
+  animation: pulse-border 2s infinite ease-in-out;
+}
+
+@keyframes pulse-border {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0);
+  }
+}
+
+/* TimeGrid views */
+.custom-fullcalendar-container .fc .fc-timegrid-slot {
+  height: 2.75rem;
+  border-color: #1f1f23;
+}
+
+.custom-fullcalendar-container .fc .fc-timegrid-slot-label {
+  color: #71717a;
+  font-size: 0.75rem;
+}
+
+.custom-fullcalendar-container .fc .fc-col-header-cell {
+  background-color: #18181b;
+}
+
+.custom-fullcalendar-container .fc .fc-col-header-cell-cushion {
+  color: #d4d4d8;
+  font-size: 0.8125rem;
+  padding: 0.5rem;
+}
+
+.custom-fullcalendar-container .fc .fc-more-link {
+  color: #a78bfa;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* ── Sleek Dark Custom Scrollbars ─────────────────────────────────────────── */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3f3f46 rgba(24, 24, 27, 0.5);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(24, 24, 27, 0.4);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+  border-radius: 9999px;
+  border: 1px solid rgba(24, 24, 27, 0.4);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #52525b;
+}
+
+::-webkit-scrollbar-corner {
+  background: rgba(24, 24, 27, 0.4);
+}
+

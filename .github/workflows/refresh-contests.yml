@@ -1,0 +1,18 @@
+name: Refresh Contests Cache
+
+on:
+  schedule:
+    # Run every 6 hours (at 00:00, 06:00, 12:00, 18:00 UTC)
+    - cron: '0 */6 * * *'
+  workflow_dispatch: # Allows manual trigger from GitHub UI
+
+jobs:
+  refresh-contests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Contest Refresh Endpoint
+        run: |
+          curl -X POST "${{ secrets.APP_URL }}/api/cron/refresh-contests" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json" \
+            --fail --show-error

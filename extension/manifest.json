@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "OneStop Assisted Submit Companion",
+  "version": "1.0",
+  "description": "Companion extension to auto-populate solutions on Codeforces, LeetCode, and CodeChef.",
+  "permissions": [
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost:3000/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://codeforces.com/*/submit*",
+        "https://codeforces.com/problemset/submit*",
+        "https://leetcode.com/problems/*",
+        "https://www.codechef.com/problems/*",
+        "https://www.codechef.com/*/submit*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_end"
+    }
+  ]
+}
