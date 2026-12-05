@@ -283,7 +283,7 @@ export default function DashboardPage() {
       <div className="absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full bg-indigo-600/5 blur-3xl -z-10 pointer-events-none" />
 
       {/* Main Content Area */}
-      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-7xl mx-auto">
         {/* Top Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
@@ -337,7 +337,7 @@ export default function DashboardPage() {
         )}
 
         {/* Aggregate Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-8">
           <div className="bg-zinc-900/40 border border-zinc-900 rounded-2xl p-6 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Total Problems Solved</p>
@@ -388,14 +388,14 @@ export default function DashboardPage() {
         </div>
 
         {/* Streak Heatmap Banner */}
-        <div className="bg-zinc-900/40 border border-zinc-900 rounded-2xl p-6 mb-8">
+        <div className="bg-zinc-900/40 border border-zinc-900 rounded-2xl p-4 sm:p-6 mb-8">
           {/* Heatmap Card Title & Legend Row */}
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-2">
-              <Flame className="w-5 h-5 text-amber-500" />
+              <Flame className="w-5 h-5 text-amber-500 shrink-0" />
               <h3 className="font-bold text-white">Unified Activity Heatmap</h3>
             </div>
-            <div className="flex items-center gap-3 text-[11px] text-zinc-400">
+            <div className="flex items-center gap-2 sm:gap-3 text-[11px] text-zinc-400">
               <span>Less</span>
               <span className="w-3 h-3 rounded-[2px]" style={{ backgroundColor: '#262626' }} />
               <span className="w-3 h-3 rounded-[2px]" style={{ backgroundColor: '#1b4b22' }} />
@@ -421,17 +421,17 @@ export default function DashboardPage() {
                 <span>Total active days: </span>
                 <span className="font-semibold text-white">{selectedStats.totalActiveDays}</span>
               </div>
-              <div className="w-px h-3 bg-zinc-800" />
+              <div className="hidden sm:block w-px h-3 bg-zinc-800" />
               <div>
                 <span>Max streak: </span>
                 <span className="font-semibold text-white">{selectedStats.maxStreak}</span>
               </div>
-              <div className="w-px h-3 bg-zinc-800" />
+              <div className="hidden sm:block w-px h-3 bg-zinc-800" />
               <div>
                 <span>Current streak: </span>
                 <span className="font-semibold text-white">{selectedStats.currentStreak}</span>
               </div>
-              <div className="w-px h-3 bg-zinc-800" />
+              <div className="hidden sm:block w-px h-3 bg-zinc-800" />
               
               <div className="relative">
                 <select
@@ -515,7 +515,7 @@ export default function DashboardPage() {
                 </div>
               </div>
             </div>
-            <div className="shrink-0 flex xl:flex-col gap-4 border-l border-zinc-900 xl:pl-6 pt-4 xl:pt-0 w-full xl:w-auto">
+            <div className="shrink-0 flex flex-row xl:flex-col justify-between xl:justify-start gap-4 border-t xl:border-t-0 xl:border-l border-zinc-900 xl:pl-6 pt-4 xl:pt-0 w-full xl:w-auto">
               <div>
                 <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">Current Streak</p>
                 <p className="text-xl font-bold text-white mt-0.5">{selectedStats.currentStreak} Days</p>
@@ -530,7 +530,7 @@ export default function DashboardPage() {
 
         {/* Platform Integration Grid */}
         <h2 className="text-lg font-bold text-white mb-4">Platform Integrations</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6 mb-8">
           {/* GitHub Card */}
           <PlatformCard 
             name="GitHub"
@@ -573,14 +573,14 @@ export default function DashboardPage() {
         </div>
 
         {/* Lower grid placeholder for ratings and activity feeds */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
           {/* History Chart */}
-          <div className="lg:col-span-2 bg-zinc-900/40 border border-zinc-900 rounded-2xl p-6 flex flex-col">
+          <div className="lg:col-span-2 bg-zinc-900/40 border border-zinc-900 rounded-2xl p-4 sm:p-6 flex flex-col">
             <div className="flex items-center gap-2 mb-6">
               <TrendingUp className="w-5 h-5 text-violet-400" />
               <h3 className="font-bold text-white">Rating Over Time</h3>
             </div>
-            <div className="h-64 w-full flex items-center justify-center">
+            <div className="h-60 sm:h-64 w-full flex items-center justify-center">
               {isMounted && historyData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={historyData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
@@ -609,7 +609,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Recent Activity Feed */}
-          <div className="bg-zinc-900/40 border border-zinc-900 rounded-2xl p-6 flex flex-col h-[340px]">
+          <div className="bg-zinc-900/40 border border-zinc-900 rounded-2xl p-4 sm:p-6 flex flex-col h-[320px] lg:h-[340px]">
             <div className="flex items-center gap-2 mb-4 shrink-0">
               <Clock className="w-5 h-5 text-violet-400" />
               <h3 className="font-bold text-white">Recent Activity</h3>
@@ -617,8 +617,8 @@ export default function DashboardPage() {
             <div className="flex-1 overflow-y-auto pr-1 space-y-3 max-h-[250px]">
               {submissions.length > 0 ? (
                 submissions.map((sub: any, idx: number) => (
-                  <div key={sub._id || idx} className="bg-zinc-950/40 border border-zinc-900/80 rounded-xl p-3 flex items-center justify-between text-xs hover:border-zinc-800 transition-all">
-                    <div className="flex items-center gap-3 overflow-hidden">
+                  <div key={sub._id || idx} className="bg-zinc-950/40 border border-zinc-900/80 rounded-xl p-3 flex items-center justify-between gap-2 text-xs hover:border-zinc-800 transition-all">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                         sub.platform === 'github' ? 'bg-zinc-800 text-zinc-300' :
                         sub.platform === 'codeforces' ? 'bg-sky-500/10 text-sky-400' :
@@ -627,8 +627,8 @@ export default function DashboardPage() {
                       }`}>
                         {sub.platform === 'github' ? <Github className="w-3.5 h-3.5" /> : <Code className="w-3.5 h-3.5" />}
                       </div>
-                      <div className="overflow-hidden">
-                        <Link href={sub.problemUrl} target="_blank" className="font-medium text-zinc-100 hover:text-violet-400 hover:underline transition-all block truncate max-w-[130px] sm:max-w-[160px]">
+                      <div className="min-w-0 flex-1">
+                        <Link href={sub.problemUrl} target="_blank" className="font-medium text-zinc-100 hover:text-violet-400 hover:underline transition-all block truncate">
                           {sub.problemName}
                         </Link>
                         <p className="text-[10px] text-zinc-500 mt-0.5">{sub.language || 'Git'} • {new Date(sub.submittedAt).toLocaleDateString()}</p>

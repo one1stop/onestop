@@ -102,7 +102,7 @@ export default function SettingsPage() {
     <div className="flex-1 min-w-0">
       {/* Main Content Area */}
       <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-5xl mx-auto">
           {/* Header */}
           <div className="mb-8">
             <h1 className="text-2xl font-bold text-white tracking-tight">Settings</h1>
@@ -118,7 +118,7 @@ export default function SettingsPage() {
               ))}
             </div>
           ) : (
-          <div className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xl">
+          <div className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-5 sm:p-8 shadow-xl">
             <h2 className="text-xl font-bold text-white mb-2">Link Profiles</h2>
             <p className="text-sm text-zinc-400 mb-8 leading-relaxed">
               Link your developer and competitive programming profiles. We will query and cache your statistics on a periodic interval. When adding/changing a username, we perform a validation check to make sure it exists on the platform.
@@ -227,17 +227,17 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-4 pt-6 border-t border-zinc-800/80">
+            <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 sm:gap-4 pt-6 border-t border-zinc-800/80">
               <Link
                 href="/dashboard"
-                className="px-6 py-2.5 bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white rounded-xl transition-all text-sm font-medium"
+                className="w-full sm:w-auto text-center px-6 py-2.5 bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white rounded-xl transition-all text-sm font-medium"
               >
                 Cancel
               </Link>
               <button
                 type="submit"
                 disabled={saving}
-                className="flex items-center gap-2 px-6 py-2.5 bg-violet-600 hover:bg-violet-500 disabled:bg-violet-700 disabled:cursor-not-allowed text-white rounded-xl transition-all text-sm font-medium shadow-md shadow-violet-600/10 active:scale-[0.98]"
+                className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 bg-violet-600 hover:bg-violet-500 disabled:bg-violet-700 disabled:cursor-not-allowed text-white rounded-xl transition-all text-sm font-medium shadow-md shadow-violet-600/10 active:scale-[0.98]"
               >
                 {saving ? (
                   <>

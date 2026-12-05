@@ -7,6 +7,7 @@ import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import { 
   Calendar as CalendarIcon, 
+  List,
   ExternalLink, 
   Clock, 
   Filter, 
@@ -49,8 +50,31 @@ export default function ContestCalendar({
   const [internalRefreshing, setInternalRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedPlatform, setSelectedPlatform] = useState<string>('all');
+  const [displayMode, setDisplayMode] = useState<'calendar' | 'agenda'>('calendar');
+  const [showPastInAgenda, setShowPastInAgenda] = useState<boolean>(false);
+  const [isCompactScreen, setIsCompactScreen] = useState<boolean>(false);
   const [selectedContest, setSelectedContest] = useState<CalendarContest | null>(null);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+
+  // Adapt FullCalendar event density to viewport size
+  useEffect(() => {
+    const syncViewport = () => {
+      setIsCompactScreen(window.innerWidth < 768);
+    };
+    syncViewport();
+    window.addEventListener('resize', syncViewport);
+    return () => window.removeEventListener('resize', syncViewport);
+  }, []);
+
+  // Close modal with Escape key
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isModalOpen]);
 
   // Sync initialContests prop changes into local state
   useEffect(() => {
@@ -193,27 +217,32 @@ export default function ContestCalendar({
     });
   };
 
+  // Sorted contests for mobile-friendly Agenda view
+  const agendaContests = [...filteredContests]
+    .filter((c) => showPastInAgenda || c.status !== 'finished')
+    .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
+
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-5 sm:space-y-6">
       {/* Calendar Header & Controls Toolbar */}
-      <div className="bg-zinc-900/80 border border-zinc-800 backdrop-blur-xl rounded-2xl p-5 shadow-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="bg-zinc-900/80 border border-zinc-800 backdrop-blur-xl rounded-2xl p-3.5 sm:p-5 shadow-2xl flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5 sm:gap-4">
         {/* Left: Platform Filtering Pills */}
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5 mr-1">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5 mr-1 w-full sm:w-auto mb-1 sm:mb-0">
             <Filter className="w-3.5 h-3.5 text-violet-400" />
             Platform:
           </span>
 
           <button
             onClick={() => setSelectedPlatform('all')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
+            className={`px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
               selectedPlatform === 'all'
                 ? 'bg-violet-600 text-white shadow-lg shadow-violet-600/30 ring-1 ring-violet-400/50'
                 : 'bg-zinc-800/80 text-zinc-400 hover:text-white hover:bg-zinc-800'
             }`}
           >
-            All Platforms
-            <span className="ml-1 px-1.5 py-0.5 rounded-md bg-zinc-950/40 text-[10px]">
+            All
+            <span className="px-1.5 py-0.5 rounded-md bg-zinc-950/40 text-[10px]">
               {contests.length}
             </span>
           </button>
@@ -226,18 +255,18 @@ export default function ContestCalendar({
               <button
                 key={key}
                 onClick={() => setSelectedPlatform(key)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                className={`px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
                   isSelected
                     ? `${meta.badgeBg} ${meta.badgeText} border ${meta.borderAccent} shadow-lg ring-1 ring-white/10`
                     : 'bg-zinc-800/80 text-zinc-400 hover:text-white hover:bg-zinc-800'
                 }`}
               >
                 <span
-                  className="w-2 h-2 rounded-full"
+                  className="w-2 h-2 rounded-full shrink-0"
                   style={{ backgroundColor: meta.eventBorder }}
                 />
                 {meta.name}
-                <span className="ml-1 px-1.5 py-0.5 rounded-md bg-zinc-950/40 text-[10px]">
+                <span className="px-1.5 py-0.5 rounded-md bg-zinc-950/40 text-[10px]">
                   {count}
                 </span>
               </button>
@@ -245,8 +274,35 @@ export default function ContestCalendar({
           })}
         </div>
 
-        {/* Right: Actions */}
-        <div className="flex items-center gap-3 w-full md:w-auto justify-end">
+        {/* Right: View Mode Switcher & Refresh Action */}
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 w-full lg:w-auto pt-2 border-t border-zinc-800/70 lg:border-t-0 lg:pt-0">
+          <div className="flex items-center bg-zinc-950/70 border border-zinc-800 rounded-xl p-0.5">
+            <button
+              type="button"
+              onClick={() => setDisplayMode('calendar')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                displayMode === 'calendar'
+                  ? 'bg-violet-600 text-white shadow-sm'
+                  : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              <CalendarIcon className="w-3.5 h-3.5" />
+              <span>Calendar</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setDisplayMode('agenda')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                displayMode === 'agenda'
+                  ? 'bg-violet-600 text-white shadow-sm'
+                  : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              <List className="w-3.5 h-3.5" />
+              <span>Agenda</span>
+            </button>
+          </div>
+
           <button
             onClick={() => fetchContests(true)}
             disabled={isCurrentlyRefreshing}
@@ -254,7 +310,7 @@ export default function ContestCalendar({
             title="Refresh contest schedule from Codeforces, LeetCode, and CodeChef"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isCurrentlyRefreshing ? 'animate-spin text-violet-400' : ''}`} />
-            <span>{isCurrentlyRefreshing ? 'Synchronizing...' : 'Refresh'}</span>
+            <span>{isCurrentlyRefreshing ? 'Syncing...' : 'Refresh'}</span>
           </button>
         </div>
       </div>
@@ -276,13 +332,13 @@ export default function ContestCalendar({
       )}
 
       {/* Main FullCalendar Card Container */}
-      <div className="relative bg-zinc-900/60 border border-zinc-800/80 rounded-3xl p-6 shadow-2xl backdrop-blur-xl">
+      <div className="relative bg-zinc-900/60 border border-zinc-800/80 rounded-2xl sm:rounded-3xl p-3 sm:p-6 shadow-2xl backdrop-blur-xl">
         {/* Loading Overlay */}
         {(loading || isCurrentlyRefreshing) && (
-          <div className="absolute inset-0 bg-zinc-950/70 backdrop-blur-sm z-30 flex flex-col items-center justify-center rounded-3xl">
-            <div className="flex items-center gap-3 px-6 py-3 bg-zinc-900/90 border border-zinc-700/60 rounded-2xl shadow-2xl">
-              <RefreshCw className="w-5 h-5 animate-spin text-violet-400" />
-              <span className="text-sm font-medium text-zinc-200">
+          <div className="absolute inset-0 bg-zinc-950/70 backdrop-blur-sm z-30 flex flex-col items-center justify-center rounded-2xl sm:rounded-3xl p-4">
+            <div className="flex items-center gap-3 px-4 sm:px-6 py-3 bg-zinc-900/90 border border-zinc-700/60 rounded-2xl shadow-2xl max-w-full">
+              <RefreshCw className="w-5 h-5 animate-spin text-violet-400 shrink-0" />
+              <span className="text-xs sm:text-sm font-medium text-zinc-200">
                 {isCurrentlyRefreshing
                   ? 'Synchronizing latest contests with Codeforces, LeetCode & CodeChef...'
                   : 'Loading contests from database...'}
@@ -291,42 +347,130 @@ export default function ContestCalendar({
           </div>
         )}
 
-        {/* FullCalendar Wrapper with Dark UI Styles */}
-        <div className="custom-fullcalendar-container min-h-[680px]">
-          <FullCalendar
-            ref={calendarRef}
-            plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
-            initialView="dayGridMonth"
-            headerToolbar={{
-              left: 'prev,next today',
-              center: 'title',
-              right: 'dayGridMonth,timeGridWeek,timeGridDay',
-            }}
-            events={calendarEvents}
-            eventClick={handleEventClick}
-            dayMaxEvents={3}
-            height="auto"
-            nowIndicator={true}
-            eventTimeFormat={{
-              hour: '2-digit',
-              minute: '2-digit',
-              meridiem: 'short',
-            }}
-            buttonText={{
-              today: 'Today',
-              month: 'Month',
-              week: 'Week',
-              day: 'Day',
-            }}
-          />
-        </div>
+        {displayMode === 'agenda' ? (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-800/80">
+              <p className="text-xs sm:text-sm font-semibold text-zinc-300">
+                Showing {agendaContests.length} {showPastInAgenda ? 'total' : 'upcoming & live'} contests
+              </p>
+              <label className="inline-flex items-center gap-2 text-xs text-zinc-400 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={showPastInAgenda}
+                  onChange={(e) => setShowPastInAgenda(e.target.checked)}
+                  className="rounded border-zinc-700 bg-zinc-950 text-violet-600 focus:ring-violet-500"
+                />
+                <span>Include finished</span>
+              </label>
+            </div>
+
+            {agendaContests.length === 0 ? (
+              <div className="py-12 text-center text-sm text-zinc-500">
+                No contests match the current filter.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+                {agendaContests.map((contest) => {
+                  const meta = PLATFORM_METADATA[contest.platform] || {
+                    name: contest.platform,
+                    badgeBg: 'bg-zinc-800',
+                    badgeText: 'text-zinc-300',
+                    eventBorder: '#71717a',
+                  };
+                  const isRunning = contest.status === 'running';
+                  const isFinished = contest.status === 'finished';
+
+                  return (
+                    <button
+                      key={contest.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedContest(contest);
+                        setIsModalOpen(true);
+                      }}
+                      className={`text-left p-4 rounded-2xl border transition-all flex flex-col justify-between gap-3 hover:border-zinc-600 ${
+                        isRunning
+                          ? 'bg-emerald-950/20 border-emerald-500/40'
+                          : isFinished
+                          ? 'bg-zinc-950/40 border-zinc-800/60 opacity-75'
+                          : 'bg-zinc-950/70 border-zinc-800/90'
+                      }`}
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${meta.badgeBg} ${meta.badgeText}`}>
+                            {meta.name}
+                          </span>
+                          {isRunning ? (
+                            <span className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                              LIVE
+                            </span>
+                          ) : (
+                            <span className="text-[11px] font-medium text-zinc-400 capitalize">
+                              {contest.status}
+                            </span>
+                          )}
+                        </div>
+                        <h4 className="text-sm font-bold text-white leading-snug line-clamp-2">
+                          {contest.name}
+                        </h4>
+                      </div>
+
+                      <div className="pt-2.5 border-t border-zinc-800/70 flex items-center justify-between gap-2 text-[11px] text-zinc-400">
+                        <span className="truncate">{formatDateTime(contest.startTime)}</span>
+                        <span className="shrink-0 font-semibold text-zinc-300">
+                          {formatDuration(contest.durationSeconds)}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ) : (
+          /* FullCalendar Wrapper with Dark UI Styles + Native dayMinWidth Horizontal Scroll */
+          <div className="custom-fullcalendar-container w-full min-h-[460px] sm:min-h-[540px] lg:min-h-[640px]">
+            <FullCalendar
+              ref={calendarRef}
+              plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+              initialView="dayGridMonth"
+              headerToolbar={{
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay',
+              }}
+              events={calendarEvents}
+              eventClick={handleEventClick}
+              dayMinWidth={120}
+              dayMaxEvents={isCompactScreen ? 2 : 3}
+              height="auto"
+              nowIndicator={true}
+              eventTimeFormat={{
+                hour: '2-digit',
+                minute: '2-digit',
+                meridiem: 'short',
+              }}
+              buttonText={{
+                today: 'Today',
+                month: 'Month',
+                week: 'Week',
+                day: 'Day',
+              }}
+            />
+          </div>
+        )}
       </div>
 
       {/* Contest Details Modal */}
       {isModalOpen && selectedContest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+        <div
+          onClick={() => setIsModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+        >
           <div 
-            className="bg-zinc-900 border border-zinc-700/80 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-6 relative overflow-hidden"
+            className="bg-zinc-900 border border-zinc-700/80 rounded-2xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-5 sm:space-y-6 relative overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Background platform accent glow */}
@@ -414,10 +558,10 @@ export default function ContestCalendar({
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-2">
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white bg-zinc-800 hover:bg-zinc-700 transition-all"
+                className="px-4 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white bg-zinc-800 hover:bg-zinc-700 transition-all text-center"
               >
                 Close
               </button>
@@ -426,7 +570,7 @@ export default function ContestCalendar({
                 href={selectedContest.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-violet-600 hover:bg-violet-500 shadow-lg shadow-violet-600/30 transition-all"
+                className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-violet-600 hover:bg-violet-500 shadow-lg shadow-violet-600/30 transition-all"
               >
                 <span>Go to Platform Contest Page</span>
                 <ExternalLink className="w-3.5 h-3.5" />

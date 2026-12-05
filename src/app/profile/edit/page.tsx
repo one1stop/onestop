@@ -444,32 +444,32 @@ export default function EditProfilePage() {
   return (
     <div className="min-h-screen bg-[#09090b] text-zinc-100 font-sans pb-24">
       {/* Top Sticky Header */}
-      <header className="sticky top-0 z-30 bg-zinc-950/80 backdrop-blur-xl border-b border-zinc-800/80 px-6 py-4">
-        <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-30 bg-zinc-950/80 backdrop-blur-xl border-b border-zinc-800/80 px-4 sm:px-6 py-3 sm:py-4">
+        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+          <div className="flex items-center gap-3 min-w-0">
             <Link
               href="/profile"
-              className="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition-all border border-zinc-800"
+              className="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition-all border border-zinc-800 shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
-            <div>
-              <h1 className="text-lg font-bold text-white tracking-tight">Edit Profile & Portfolio</h1>
-              <p className="text-xs text-zinc-400">Personalize your developer identity</p>
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-bold text-white tracking-tight truncate">Edit Profile & Portfolio</h1>
+              <p className="text-xs text-zinc-400 hidden sm:block">Personalize your developer identity</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 ml-auto">
             <Link
               href="/profile"
-              className="px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white rounded-xl text-xs font-semibold border border-zinc-800 transition-all"
+              className="px-3 sm:px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white rounded-xl text-xs font-semibold border border-zinc-800 transition-all"
             >
               Cancel
             </Link>
             <button
               onClick={handleSubmit}
               disabled={saving}
-              className="flex items-center gap-2 px-5 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-violet-600/30 transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-4 sm:px-5 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-violet-600/30 transition-all disabled:opacity-50"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               <span>{saving ? 'Saving...' : 'Save Changes'}</span>
@@ -479,7 +479,7 @@ export default function EditProfilePage() {
       </header>
 
       {/* Main Form Content */}
-      <main className="max-w-4xl mx-auto px-6 mt-8 space-y-8">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 mt-6 sm:mt-8 space-y-6 sm:space-y-8">
         {error && (
           <div className="p-4 bg-rose-500/10 border border-rose-500/20 text-rose-300 rounded-2xl flex items-start gap-3 text-sm">
             <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />

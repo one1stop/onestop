@@ -11,7 +11,7 @@ export default function Home() {
 
       {/* Header */}
       <header className="border-b border-zinc-900 bg-zinc-950/50 backdrop-blur-md sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-violet-600 rounded-lg flex items-center justify-center font-bold text-white shadow-lg shadow-violet-600/30">
               O
@@ -33,40 +33,40 @@ export default function Home() {
       </header>
 
       {/* Hero Section */}
-      <main className="flex-1 max-w-7xl mx-auto px-6 py-20 flex flex-col items-center text-center justify-center relative z-10">
-        <div className="inline-flex items-center gap-2 px-3 py-1 bg-zinc-900 border border-zinc-800 rounded-full text-zinc-400 text-xs mb-8">
-          <Zap className="w-3.5 h-3.5 text-violet-400" />
-          <span>The Ultimate Competitive Programming & Dev Companion</span>
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-20 flex flex-col items-center text-center justify-center relative z-10 w-full">
+        <div className="inline-flex items-center gap-2 px-3 py-1 bg-zinc-900 border border-zinc-800 rounded-full text-zinc-400 text-xs mb-6 sm:mb-8 max-w-full">
+          <Zap className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+          <span className="truncate">The Ultimate Competitive Programming & Dev Companion</span>
         </div>
 
-        <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white max-w-4xl leading-tight sm:leading-none">
+        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white max-w-4xl leading-tight sm:leading-none">
           Track Your Coding Stats <br className="hidden sm:inline" />
           <span className="bg-gradient-to-r from-violet-400 to-indigo-400 bg-clip-text text-transparent">
             All in One Unified Dashboard
           </span>
         </h1>
 
-        <p className="text-zinc-400 mt-6 text-lg sm:text-xl max-w-2xl leading-relaxed">
+        <p className="text-zinc-400 mt-5 sm:mt-6 text-base sm:text-xl max-w-2xl leading-relaxed">
           Connect your GitHub, Codeforces, LeetCode, and CodeChef handles. Access consolidated stats, test solutions, and launch scripts securely from a single, blazing-fast workspace.
         </p>
 
-        <div className="flex flex-col sm:flex-row gap-4 mt-10">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mt-8 sm:mt-10 w-full sm:w-auto">
           <Link
             href="/signup"
-            className="px-8 py-4 bg-violet-600 hover:bg-violet-500 text-white font-medium rounded-xl transition-all shadow-lg shadow-violet-600/20 text-base active:scale-[0.98]"
+            className="px-8 py-3.5 sm:py-4 bg-violet-600 hover:bg-violet-500 text-white font-medium rounded-xl transition-all shadow-lg shadow-violet-600/20 text-base active:scale-[0.98] text-center"
           >
             Create Free Account
           </Link>
           <Link
             href="/login"
-            className="px-8 py-4 bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-800 font-medium rounded-xl transition-all text-base active:scale-[0.98]"
+            className="px-8 py-3.5 sm:py-4 bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-800 font-medium rounded-xl transition-all text-base active:scale-[0.98] text-center"
           >
             View Dashboard Demo
           </Link>
         </div>
 
         {/* Feature Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-24 w-full">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 mt-14 sm:mt-24 w-full">
           {/* Feature 1 */}
           <div className="bg-zinc-900/40 border border-zinc-900 rounded-2xl p-6 text-left hover:border-zinc-800 transition-all hover:bg-zinc-900/50">
             <div className="w-10 h-10 bg-violet-500/10 border border-violet-500/20 rounded-xl flex items-center justify-center text-violet-400 mb-4">

@@ -694,8 +694,8 @@ export default function SolvePage() {
       <div className="flex-1 flex flex-col h-full min-w-0 bg-zinc-950 overflow-hidden">
         
         {/* ── Top Workspace Action Bar ──────────────────────────── */}
-        <header className="h-14 border-b border-zinc-900 bg-zinc-950/80 px-4 flex items-center justify-between shrink-0 z-20">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="h-14 border-b border-zinc-900 bg-zinc-950/80 px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-20">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             {/* Sidebar Toggle Button */}
             <button
               onClick={toggleSidebar}
@@ -1111,18 +1111,20 @@ export default function SolvePage() {
           {/* ── RIGHT COLUMN: Code Editor & Multi-Test Execution ── */}
           <section 
             aria-label="Coding Workspace and Test Runner"
-            style={viewMode === 'split' ? { width: `${100 - leftWidthPercent}%` } : undefined}
+            style={viewMode === 'split' ? ({ '--right-pane-w': `${100 - leftWidthPercent}%` } as React.CSSProperties) : undefined}
             className={`flex-1 flex flex-col min-w-0 min-h-0 h-full bg-zinc-950 overflow-y-auto ${
+              viewMode === 'split' ? 'w-full lg:w-[var(--right-pane-w)]' : ''
+            } ${
               viewMode === 'problem-only' ? 'hidden' : 'flex'
             } ${mobileTab !== 'problem' ? 'flex' : 'hidden lg:flex'}`}
           >
             {/* ── Top Editor Header Toolbar ──────────────────────── */}
-            <div className="h-11 px-4 border-b border-zinc-900 bg-zinc-950 flex items-center justify-between shrink-0 sticky top-0 z-10">
+            <div className="min-h-11 py-1.5 px-3 sm:px-4 border-b border-zinc-900 bg-zinc-950 flex flex-wrap items-center justify-between gap-2 shrink-0 sticky top-0 z-10">
               {/* Left: Language Selector */}
               <div className="flex items-center gap-2">
                 <label htmlFor="editor-lang-select" className="text-xs font-semibold text-zinc-400 flex items-center gap-1.5">
-                  <Code2 className="w-3.5 h-3.5 text-violet-400" />
-                  <span>Language:</span>
+                  <Code2 className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+                  <span className="hidden sm:inline">Language:</span>
                 </label>
                 <select
                   id="editor-lang-select"

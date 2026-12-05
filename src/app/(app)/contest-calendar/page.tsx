@@ -121,12 +121,12 @@ export default function ContestCalendarPage() {
   return (
     <div className="flex-1 min-w-0">
       {/* Main Content Area */}
-      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-7xl mx-auto">
         {/* Page Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 sm:mb-8">
           <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-extrabold text-white tracking-tight">Contest Calendar</h1>
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Contest Calendar</h1>
               <span className="px-3 py-1 bg-violet-500/10 border border-violet-500/30 text-violet-300 text-xs font-semibold rounded-full flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
                 Unified Schedule
@@ -155,7 +155,7 @@ export default function ContestCalendarPage() {
         )}
 
         {/* Metrics Banner */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mb-6 sm:mb-8">
           {/* Card 1: Total Upcoming Contests */}
           <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-5 shadow-xl backdrop-blur-xl relative overflow-hidden group hover:border-zinc-700 transition-all">
             <div className="flex items-center justify-between">
@@ -182,11 +182,11 @@ export default function ContestCalendarPage() {
           </div>
 
           {/* Card 2: Next Upcoming Contest */}
-          <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-5 shadow-xl backdrop-blur-xl relative overflow-hidden group hover:border-zinc-700 transition-all">
-            <div className="flex items-center justify-between">
-              <div>
+          <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-4 sm:p-5 shadow-xl backdrop-blur-xl relative overflow-hidden group hover:border-zinc-700 transition-all">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Next Matchup</p>
-                <h3 className="text-lg font-bold text-white mt-1 truncate max-w-[200px]" title={nextContest?.name}>
+                <h3 className="text-base sm:text-lg font-bold text-white mt-1 truncate" title={nextContest?.name}>
                   {loading ? (
                     <span className="inline-block w-32 h-5 bg-zinc-800 animate-pulse rounded" />
                   ) : nextContest ? (
@@ -196,8 +196,8 @@ export default function ContestCalendarPage() {
                   )}
                 </h3>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-amber-600/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-                <Clock className="w-6 h-6" />
+              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-600/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+                <Clock className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
             </div>
             <div className="mt-4 flex items-center justify-between text-xs">
@@ -223,7 +223,7 @@ export default function ContestCalendarPage() {
           </div>
 
           {/* Card 3: Platform Breakdown */}
-          <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-5 shadow-xl backdrop-blur-xl relative overflow-hidden group hover:border-zinc-700 transition-all">
+          <div className="sm:col-span-2 lg:col-span-1 bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-4 sm:p-5 shadow-xl backdrop-blur-xl relative overflow-hidden group hover:border-zinc-700 transition-all">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Platform Hub</p>

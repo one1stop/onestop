@@ -182,6 +182,38 @@ body {
   font-weight: 600;
 }
 
+.custom-fullcalendar-container .fc .fc-scroller {
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 1024px) {
+  .custom-fullcalendar-container .fc .fc-toolbar-title {
+    font-size: 1.075rem;
+  }
+
+  .custom-fullcalendar-container .fc .fc-button {
+    font-size: 0.75rem;
+    padding: 0.35rem 0.65rem;
+  }
+
+  .custom-fullcalendar-container .fc-event {
+    font-size: 0.6875rem;
+    padding: 0.15rem 0.3rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .custom-fullcalendar-container .fc .fc-toolbar {
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .custom-fullcalendar-container .fc .fc-toolbar-title {
+    font-size: 1rem;
+  }
+}
+
 /* ── Sleek Dark Custom Scrollbars ─────────────────────────────────────────── */
 * {
   scrollbar-width: thin;

@@ -191,7 +191,7 @@ export default function TrackerPage() {
       <div className="absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full bg-indigo-600/5 blur-3xl -z-10 pointer-events-none" />
 
       {/* Main Content */}
-      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-7xl mx-auto">
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-white tracking-tight">Problem Tracker</h1>
           <p className="text-sm text-zinc-400 mt-1">Bookmark challenges and track solved verdicts</p>
@@ -211,12 +211,12 @@ export default function TrackerPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
           {/* List Section */}
           <div className="lg:col-span-2 space-y-6">
             {/* Filters */}
-            <div className="bg-zinc-900/40 border border-zinc-900 rounded-2xl p-4 flex flex-wrap gap-4 items-center justify-between">
-              <div className="flex flex-wrap gap-3">
+            <div className="bg-zinc-900/40 border border-zinc-900 rounded-2xl p-4 flex flex-col sm:flex-row sm:flex-wrap gap-4 sm:items-center justify-between">
+              <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-3 w-full sm:w-auto">
                 {/* Platform Filter */}
                 <div>
                   <label className="block text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1">Platform</label>
@@ -278,8 +278,8 @@ export default function TrackerPage() {
                 </div>
               ) : filteredProblems.length > 0 ? (
                 filteredProblems.map((problem) => (
-                  <div key={problem._id} className="bg-zinc-900/40 border border-zinc-900 rounded-2xl p-5 flex items-center justify-between hover:border-zinc-800 transition-all">
-                    <div className="flex items-center gap-4 min-w-0">
+                  <div key={problem._id} className="bg-zinc-900/40 border border-zinc-900 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-zinc-800 transition-all">
+                    <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
                       {/* Platform icon indicator */}
                       <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-zinc-800/80 ${
                         problem.platform === 'github' ? 'text-zinc-300' :
@@ -290,11 +290,11 @@ export default function TrackerPage() {
                         {problem.platform === 'github' ? <Github className="w-5 h-5" /> : <Code className="w-5 h-5" />}
                       </div>
 
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2.5">
-                          <Link href={problem.problemUrl} target="_blank" className="font-bold text-white hover:text-violet-400 hover:underline transition-all truncate text-sm flex items-center gap-1.5">
-                            <span>{problem.problemName}</span>
-                            <ExternalLink className="w-3.5 h-3.5" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Link href={problem.problemUrl} target="_blank" className="font-bold text-white hover:text-violet-400 hover:underline transition-all truncate text-sm flex items-center gap-1.5 max-w-full">
+                            <span className="truncate">{problem.problemName}</span>
+                            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                           </Link>
                           <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${
                             problem.difficulty === 'easy' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/10' :
@@ -316,7 +316,7 @@ export default function TrackerPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 shrink-0 border-t border-zinc-900/80 sm:border-t-0 pt-3 sm:pt-0">
                       {/* Checkoff status */}
                       {problem.status === 'solved' ? (
                         <div className="flex items-center gap-1.5 text-emerald-400 bg-emerald-500/5 px-3 py-1.5 rounded-xl border border-emerald-500/10 text-xs font-semibold">
@@ -351,7 +351,7 @@ export default function TrackerPage() {
 
           {/* Form Section */}
           <div className="space-y-6">
-            <div className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-6 shadow-xl sticky top-24">
+            <div className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xl lg:sticky lg:top-6">
               <div className="flex items-center gap-2 mb-4">
                 <Plus className="w-5 h-5 text-violet-400" />
                 <h3 className="font-bold text-white">Add Bookmark</h3>

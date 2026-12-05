@@ -141,13 +141,13 @@ export default function ProfilePage() {
       {/* Main Content Area */}
       <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {loading ? (
-          <div className="max-w-4xl mx-auto space-y-6 animate-pulse">
+          <div className="max-w-5xl mx-auto space-y-6 animate-pulse">
             <div className="h-64 bg-zinc-900/60 rounded-3xl border border-zinc-800" />
             <div className="h-32 bg-zinc-900/40 rounded-2xl border border-zinc-800" />
             <div className="h-48 bg-zinc-900/40 rounded-2xl border border-zinc-800" />
           </div>
         ) : error ? (
-          <div className="max-w-md mx-auto mt-20 p-8 bg-zinc-900/80 border border-zinc-800 rounded-3xl text-center space-y-4">
+          <div className="max-w-md mx-auto mt-12 sm:mt-20 p-6 sm:p-8 bg-zinc-900/80 border border-zinc-800 rounded-3xl text-center space-y-4">
             <AlertCircle className="w-12 h-12 text-rose-500 mx-auto" />
             <h3 className="text-lg font-bold text-white">Profile Error</h3>
             <p className="text-sm text-zinc-400">{error}</p>
@@ -159,9 +159,9 @@ export default function ProfilePage() {
             </button>
           </div>
         ) : profile ? (
-          <div className="max-w-4xl mx-auto space-y-8 pb-16">
+          <div className="max-w-5xl mx-auto space-y-6 sm:space-y-8 pb-16">
             {/* ── 1. Profile Header Card ─────────────────────────────────────── */}
-            <div className="relative bg-gradient-to-b from-zinc-900/90 to-zinc-900/50 border border-zinc-800/80 rounded-3xl p-8 shadow-2xl backdrop-blur-xl overflow-hidden">
+            <div className="relative bg-gradient-to-b from-zinc-900/90 to-zinc-900/50 border border-zinc-800/80 rounded-3xl p-5 sm:p-6 md:p-8 shadow-2xl backdrop-blur-xl overflow-hidden">
               {/* Background ambient glow */}
               <div className="absolute top-0 right-0 w-80 h-80 bg-violet-600/10 blur-3xl -z-10 rounded-full pointer-events-none" />
               <div className="absolute bottom-0 left-0 w-80 h-80 bg-indigo-600/10 blur-3xl -z-10 rounded-full pointer-events-none" />
@@ -310,7 +310,7 @@ export default function ProfilePage() {
                   <span>Featured GitHub Projects ({profile.featuredProjects.length})</span>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {profile.featuredProjects.map((project) => (
                     <div
                       key={project.repoId}
@@ -453,7 +453,7 @@ export default function ProfilePage() {
                   <span>Platform Accounts ({profile.platformAccounts.length})</span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                   {profile.platformAccounts.map((account) => (
                     <div
                       key={account.platform}
