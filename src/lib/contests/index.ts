@@ -370,10 +370,12 @@ export function initContestScheduler(): void {
       console.error('[Contest Scheduler] Background sync failed:', err);
     });
   }, intervalMs);
+
+  syncState.schedulerInterval.unref?.();
 }
 
-// Auto-initialize scheduler on module import in server environment
-if (typeof window === 'undefined') {
+// Auto-initialize scheduler on module import in server runtime (skip during Next.js production build)
+if (typeof window === 'undefined' && process.env.NEXT_PHASE !== 'phase-production-build') {
   initContestScheduler();
 }
 

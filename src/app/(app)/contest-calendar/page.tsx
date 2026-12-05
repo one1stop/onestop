@@ -20,7 +20,6 @@ import {
   RefreshCw
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import Sidebar from '@/components/Sidebar';
 import { PLATFORM_METADATA } from '@/lib/contests/types';
 import type { CalendarContest } from '@/components/ContestCalendar';
 
@@ -120,12 +119,9 @@ export default function ContestCalendarPage() {
   };
 
   return (
-    <div className="flex h-screen bg-[#09090b] text-zinc-100 overflow-hidden font-sans">
-      {/* Sidebar Navigation */}
-      <Sidebar />
-
+    <div className="flex-1 min-w-0">
       {/* Main Content Area */}
-      <main className="flex-1 overflow-y-auto px-8 py-8">
+      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {/* Page Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
           <div>

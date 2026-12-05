@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import Sidebar from '@/components/Sidebar';
 import { 
   LayoutDashboard, 
   Terminal, 
@@ -122,8 +121,15 @@ export default function DashboardPage() {
 
   const fetchDashboardData = async () => {
     try {
-      // 1. Get user profile
-      const userRes = await fetch('/api/auth/me');
+      const [userRes, statsRes, historyRes, subsRes, heatRes, recommendRes] = await Promise.all([
+        fetch('/api/auth/me'),
+        fetch('/api/profiles/stats'),
+        fetch('/api/profiles/stats/history'),
+        fetch('/api/submissions'),
+        fetch('/api/submissions/heatmap'),
+        fetch('/api/problems/recommend'),
+      ]);
+
       if (!userRes.ok) {
         if (userRes.status === 401) {
           router.push('/login');
@@ -131,27 +137,27 @@ export default function DashboardPage() {
         }
         throw new Error('Failed to load user profile');
       }
-      const userDataJson = await userRes.json();
+
+      const [userDataJson, statsDataJson, historyDataJson, subsDataJson, heatDataJson, recommendDataJson] =
+        await Promise.all([
+          userRes.json(),
+          statsRes.ok ? statsRes.json() : Promise.resolve(null),
+          historyRes.ok ? historyRes.json() : Promise.resolve(null),
+          subsRes.ok ? subsRes.json() : Promise.resolve(null),
+          heatRes.ok ? heatRes.json() : Promise.resolve(null),
+          recommendRes.ok ? recommendRes.json() : Promise.resolve(null),
+        ]);
+
       setUserData(userDataJson.user);
 
-      // 2. Get platform stats
-      const statsRes = await fetch('/api/profiles/stats');
-      let statsObj: any = {};
-      if (statsRes.ok) {
-        const statsDataJson = await statsRes.json();
-        statsObj = statsDataJson.stats || {};
-        setStats(statsObj);
+      if (statsDataJson) {
+        setStats(statsDataJson.stats || {});
       }
 
-      // 3. Get historic stats
-      const historyRes = await fetch('/api/profiles/stats/history');
-      if (historyRes.ok) {
-        const historyDataJson = await historyRes.json();
-        
-        // Group history data by date for Recharts
+      if (historyDataJson) {
         const grouped: Record<string, any> = {};
         const historyArr = historyDataJson.history || [];
-        
+
         historyArr.forEach((item: any) => {
           if (item.rating === null || item.rating === undefined) return;
           const dateStr = new Date(item.fetchedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -160,29 +166,20 @@ export default function DashboardPage() {
           }
           grouped[dateStr][item.platform] = item.rating;
         });
-        
+
         setHistoryData(Object.values(grouped));
       }
 
-      // 4. Get recent submissions
-      const subsRes = await fetch('/api/submissions');
-      if (subsRes.ok) {
-        const subsDataJson = await subsRes.json();
+      if (subsDataJson) {
         setSubmissions(subsDataJson.submissions || []);
       }
 
-      // 5. Get heatmap & streak data
-      const heatRes = await fetch('/api/submissions/heatmap');
-      if (heatRes.ok) {
-        const heatDataJson = await heatRes.json();
+      if (heatDataJson) {
         setHeatmapStats(heatDataJson);
         setCurrentStreak(heatDataJson.all?.currentStreak || 0);
       }
 
-      // 6. Get daily recommendation
-      const recommendRes = await fetch('/api/problems/recommend');
-      if (recommendRes.ok) {
-        const recommendDataJson = await recommendRes.json();
+      if (recommendDataJson) {
         setRecommendation(recommendDataJson.problem || null);
       }
     } catch (err: any) {
@@ -255,14 +252,6 @@ export default function DashboardPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-violet-500" />
-      </div>
-    );
-  }
-
   // Aggregate sums
   const totalSolved = Object.values(stats).reduce((acc: number, curr: any) => {
     if (curr && curr.status === 'connected') {
@@ -288,18 +277,15 @@ export default function DashboardPage() {
   const monthBlocks = isMounted ? generateMonthlyHeatmap() : [];
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex font-sans">
+    <div className="relative flex-1 min-w-0 overflow-x-hidden">
       {/* Decorative glow blobs */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-violet-600/5 blur-3xl -z-10" />
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full bg-indigo-600/5 blur-3xl -z-10" />
-
-      {/* Sidebar Navigation */}
-      <Sidebar />
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-violet-600/5 blur-3xl -z-10 pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full bg-indigo-600/5 blur-3xl -z-10 pointer-events-none" />
 
       {/* Main Content Area */}
-      <main className="flex-1 overflow-y-auto px-8 py-8">
+      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {/* Top Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="text-2xl font-bold text-white tracking-tight">Main Dashboard</h1>
             <p className="text-sm text-zinc-400 mt-1">Real-time developer snapshots & analytics</p>
@@ -307,8 +293,8 @@ export default function DashboardPage() {
           
           <button
             onClick={handleManualRefresh}
-            disabled={refreshing}
-            className="flex items-center gap-2 px-4 py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl text-zinc-300 hover:text-white transition-all text-sm font-medium active:scale-[0.98]"
+            disabled={refreshing || loading}
+            className="flex items-center justify-center gap-2 px-4 py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl text-zinc-300 hover:text-white transition-all text-sm font-medium active:scale-[0.98] disabled:opacity-60 self-start sm:self-auto"
           >
             <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
             <span>{refreshing ? 'Refreshing...' : 'Refresh Stats'}</span>
@@ -355,7 +341,9 @@ export default function DashboardPage() {
           <div className="bg-zinc-900/40 border border-zinc-900 rounded-2xl p-6 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Total Problems Solved</p>
-              <h3 className="text-3xl font-extrabold text-white mt-2">{totalSolved}</h3>
+              <h3 className="text-3xl font-extrabold text-white mt-2">
+                {loading ? <span className="inline-block w-16 h-8 bg-zinc-800 animate-pulse rounded-lg" /> : totalSolved}
+              </h3>
             </div>
             <div className="w-12 h-12 bg-violet-500/10 rounded-xl flex items-center justify-center text-violet-400">
               <Award className="w-6 h-6" />
@@ -365,7 +353,15 @@ export default function DashboardPage() {
           <div className="bg-zinc-900/40 border border-zinc-900 rounded-2xl p-6 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Connected Accounts</p>
-              <h3 className="text-3xl font-extrabold text-white mt-2">{activePlatforms} <span className="text-lg font-normal text-zinc-500">/ 4</span></h3>
+              <h3 className="text-3xl font-extrabold text-white mt-2">
+                {loading ? (
+                  <span className="inline-block w-14 h-8 bg-zinc-800 animate-pulse rounded-lg" />
+                ) : (
+                  <>
+                    {activePlatforms} <span className="text-lg font-normal text-zinc-500">/ 4</span>
+                  </>
+                )}
+              </h3>
             </div>
             <div className="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center text-emerald-400">
               <Zap className="w-6 h-6" />
@@ -375,7 +371,15 @@ export default function DashboardPage() {
           <div className="bg-zinc-900/40 border border-zinc-900 rounded-2xl p-6 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Active Streak</p>
-              <h3 className="text-3xl font-extrabold text-white mt-2">{currentStreak} <span className="text-sm font-normal text-zinc-500">days</span></h3>
+              <h3 className="text-3xl font-extrabold text-white mt-2">
+                {loading ? (
+                  <span className="inline-block w-20 h-8 bg-zinc-800 animate-pulse rounded-lg" />
+                ) : (
+                  <>
+                    {currentStreak} <span className="text-sm font-normal text-zinc-500">days</span>
+                  </>
+                )}
+              </h3>
             </div>
             <div className="w-12 h-12 bg-amber-500/10 rounded-xl flex items-center justify-center text-amber-400">
               <Flame className="w-6 h-6" />

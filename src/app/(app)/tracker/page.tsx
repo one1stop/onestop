@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import Sidebar from '@/components/Sidebar';
 import { 
   LayoutDashboard, 
   Terminal, 
@@ -51,8 +50,11 @@ export default function TrackerPage() {
 
   const loadData = async () => {
     try {
-      // 1. Get user profile
-      const userRes = await fetch('/api/auth/me');
+      const [userRes, problemsRes] = await Promise.all([
+        fetch('/api/auth/me'),
+        fetch('/api/problems'),
+      ]);
+
       if (!userRes.ok) {
         if (userRes.status === 401) {
           router.push('/login');
@@ -60,14 +62,15 @@ export default function TrackerPage() {
         }
         throw new Error('Failed to load user profile');
       }
-      const userDataJson = await userRes.json();
-      setUserData(userDataJson.user);
 
-      // 2. Get saved problems
-      const problemsRes = await fetch('/api/problems');
-      if (problemsRes.ok) {
-        const data = await problemsRes.json();
-        setProblems(data.problems || []);
+      const [userDataJson, problemsJson] = await Promise.all([
+        userRes.json(),
+        problemsRes.ok ? problemsRes.json() : Promise.resolve(null),
+      ]);
+
+      setUserData(userDataJson.user);
+      if (problemsJson) {
+        setProblems(problemsJson.problems || []);
       }
     } catch (err: any) {
       setError(err.message || 'Error loading bookmarks data');
@@ -181,25 +184,14 @@ export default function TrackerPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-violet-500" />
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex font-sans">
+    <div className="relative flex-1 min-w-0 overflow-x-hidden">
       {/* Decorative glow blobs */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-violet-600/5 blur-3xl -z-10" />
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full bg-indigo-600/5 blur-3xl -z-10" />
-
-      {/* Sidebar Navigation */}
-      <Sidebar />
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-violet-600/5 blur-3xl -z-10 pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full bg-indigo-600/5 blur-3xl -z-10 pointer-events-none" />
 
       {/* Main Content */}
-      <main className="flex-1 overflow-y-auto px-8 py-8">
+      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-white tracking-tight">Problem Tracker</h1>
           <p className="text-sm text-zinc-400 mt-1">Bookmark challenges and track solved verdicts</p>
@@ -278,7 +270,13 @@ export default function TrackerPage() {
 
             {/* Problems List */}
             <div className="space-y-3">
-              {filteredProblems.length > 0 ? (
+              {loading ? (
+                <div className="space-y-3 animate-pulse">
+                  {[1, 2, 3].map((i) => (
+                    <div key={i} className="h-24 bg-zinc-900/40 border border-zinc-900 rounded-2xl" />
+                  ))}
+                </div>
+              ) : filteredProblems.length > 0 ? (
                 filteredProblems.map((problem) => (
                   <div key={problem._id} className="bg-zinc-900/40 border border-zinc-900 rounded-2xl p-5 flex items-center justify-between hover:border-zinc-800 transition-all">
                     <div className="flex items-center gap-4 min-w-0">

@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import Sidebar from '@/components/Sidebar';
 import { 
   ArrowLeft, 
   Settings, 
@@ -83,6 +82,7 @@ export default function SettingsPage() {
       }
 
       setSuccess('Profile handles updated and stats cached successfully!');
+      window.dispatchEvent(new Event('user-profile-updated'));
       
       // Update form values with normalized usernames returned from API
       if (data.user) {
@@ -98,21 +98,10 @@ export default function SettingsPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-violet-500" />
-      </div>
-    );
-  }
-
   return (
-    <div className="flex h-screen bg-[#09090b] text-zinc-100 overflow-hidden font-sans">
-      {/* Sidebar Navigation */}
-      <Sidebar />
-
+    <div className="flex-1 min-w-0">
       {/* Main Content Area */}
-      <main className="flex-1 overflow-y-auto px-8 py-8">
+      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="max-w-4xl mx-auto">
           {/* Header */}
           <div className="mb-8">
@@ -120,7 +109,16 @@ export default function SettingsPage() {
             <p className="text-sm text-zinc-400 mt-1">Manage linked profiles and competitive programming accounts</p>
           </div>
 
-          <div className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-8 shadow-xl">
+          {loading ? (
+            <div className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-8 shadow-xl space-y-6 animate-pulse">
+              <div className="h-6 w-40 bg-zinc-800 rounded" />
+              <div className="h-4 w-3/4 bg-zinc-800/70 rounded" />
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="h-14 bg-zinc-800/50 rounded-xl" />
+              ))}
+            </div>
+          ) : (
+          <div className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xl">
             <h2 className="text-xl font-bold text-white mb-2">Link Profiles</h2>
             <p className="text-sm text-zinc-400 mb-8 leading-relaxed">
               Link your developer and competitive programming profiles. We will query and cache your statistics on a periodic interval. When adding/changing a username, we perform a validation check to make sure it exists on the platform.
@@ -256,6 +254,7 @@ export default function SettingsPage() {
             </div>
           </form>
         </div>
+          )}
         </div>
       </main>
     </div>

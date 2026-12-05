@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Editor from '@monaco-editor/react';
-import Sidebar from '@/components/Sidebar';
+import { useAppShell } from '@/components/AppShell';
 import { 
   LayoutDashboard, 
   Terminal, 
@@ -103,8 +103,7 @@ export default function SolvePage() {
   const [loading, setLoading] = useState(true);
   const [userData, setUserData] = useState<any>(null);
 
-  // Sidebar visibility state: open by default across all pages for global consistency
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const { sidebarOpen, toggleSidebar } = useAppShell();
 
   // View modes: 'split' | 'editor-only' | 'problem-only'
   const [viewMode, setViewMode] = useState<'split' | 'editor-only' | 'problem-only'>('split');
@@ -659,16 +658,8 @@ export default function SolvePage() {
 
   const activeTestCase = testCases.find(tc => tc.id === activeTestCaseId) || testCases[0];
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-violet-500" />
-      </div>
-    );
-  }
-
   return (
-    <div className="h-screen w-screen bg-zinc-950 text-zinc-100 flex overflow-hidden font-sans select-none relative">
+    <div className="h-full w-full bg-zinc-950 text-zinc-100 flex overflow-hidden font-sans select-none relative">
       
       {/* ── Platform Switch Confirmation Modal ─────────────────── */}
       {pendingPlatformChange && (
@@ -699,9 +690,6 @@ export default function SolvePage() {
         </div>
       )}
 
-      {/* ── Slideable Sidebar Navigation ────────────────────────── */}
-      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-
       {/* ── Main Full-Screen Coding Workspace ───────────────────── */}
       <div className="flex-1 flex flex-col h-full min-w-0 bg-zinc-950 overflow-hidden">
         
@@ -710,7 +698,7 @@ export default function SolvePage() {
           <div className="flex items-center gap-3 min-w-0">
             {/* Sidebar Toggle Button */}
             <button
-              onClick={() => setSidebarOpen(!sidebarOpen)}
+              onClick={toggleSidebar}
               aria-label={sidebarOpen ? "Hide navigation sidebar" : "Show navigation sidebar"}
               className="flex items-center gap-2 px-2.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white rounded-lg text-xs font-medium transition-all border border-zinc-800 shadow-sm shrink-0"
               title={sidebarOpen ? "Hide navigation sidebar" : "Show navigation sidebar"}
@@ -718,12 +706,12 @@ export default function SolvePage() {
               {sidebarOpen ? (
                 <>
                   <PanelLeftClose className="w-4 h-4 text-violet-400" />
-                  <span className="hidden sm:inline">Hide Nav</span>
+                  <span className="hidden sm:inline">Collapse Nav</span>
                 </>
               ) : (
                 <>
                   <ArrowLeft className="w-4 h-4 text-violet-400" />
-                  <span className="hidden sm:inline">Navigation</span>
+                  <span className="hidden sm:inline">Expand Nav</span>
                 </>
               )}
             </button>
@@ -878,9 +866,9 @@ export default function SolvePage() {
           {/* ── LEFT COLUMN: Problem Navigator & Statement ────────── */}
           <section 
             aria-label="Problem Statement and Details"
-            style={viewMode === 'split' ? { width: `${leftWidthPercent}%` } : undefined}
+            style={viewMode === 'split' ? ({ '--left-pane-w': `${leftWidthPercent}%` } as React.CSSProperties) : undefined}
             className={`flex flex-col border-r border-zinc-900 bg-zinc-950/60 overflow-hidden h-full min-h-0 shrink-0 ${
-              viewMode === 'split' ? '' :
+              viewMode === 'split' ? 'w-full lg:w-[var(--left-pane-w)]' :
               viewMode === 'problem-only' ? 'w-full' : 'hidden'
             } ${mobileTab === 'problem' ? 'flex' : 'hidden lg:flex'}`}
           >

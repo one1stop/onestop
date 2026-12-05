@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import Sidebar from '@/components/Sidebar';
 import { 
   LayoutDashboard, 
   Terminal, 
@@ -138,12 +137,9 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="flex h-screen bg-[#09090b] text-zinc-100 overflow-hidden font-sans">
-      {/* Sidebar Navigation */}
-      <Sidebar user={profile} />
-
+    <div className="flex-1 min-w-0">
       {/* Main Content Area */}
-      <main className="flex-1 overflow-y-auto px-8 py-8">
+      <main className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {loading ? (
           <div className="max-w-4xl mx-auto space-y-6 animate-pulse">
             <div className="h-64 bg-zinc-900/60 rounded-3xl border border-zinc-800" />
