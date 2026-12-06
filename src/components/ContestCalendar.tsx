@@ -35,6 +35,7 @@ interface ContestCalendarProps {
   initialContests?: CalendarContest[];
   onContestsUpdated?: (contests: CalendarContest[]) => void;
   onRefreshTriggered?: () => void;
+  isExternalLoading?: boolean;
   isExternalRefreshing?: boolean;
 }
 
@@ -42,11 +43,13 @@ export default function ContestCalendar({
   initialContests,
   onContestsUpdated,
   onRefreshTriggered,
+  isExternalLoading,
   isExternalRefreshing = false,
 }: ContestCalendarProps) {
+  const isControlled = isExternalLoading !== undefined;
   const calendarRef = useRef<any>(null);
   const [contests, setContests] = useState<CalendarContest[]>(initialContests || []);
-  const [loading, setLoading] = useState<boolean>(!initialContests || initialContests.length === 0);
+  const [internalLoading, setInternalLoading] = useState<boolean>(!isControlled && (!initialContests || initialContests.length === 0));
   const [internalRefreshing, setInternalRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedPlatform, setSelectedPlatform] = useState<string>('all');
@@ -78,11 +81,13 @@ export default function ContestCalendar({
 
   // Sync initialContests prop changes into local state
   useEffect(() => {
-    if (initialContests && initialContests.length > 0) {
+    if (isControlled && initialContests) {
       setContests(initialContests);
-      setLoading(false);
+    } else if (initialContests && initialContests.length > 0) {
+      setContests(initialContests);
+      setInternalLoading(false);
     }
-  }, [initialContests]);
+  }, [initialContests, isControlled]);
 
   const fetchContests = useCallback(async (isForceRefresh = false) => {
     if (isForceRefresh && onRefreshTriggered) {
@@ -93,7 +98,7 @@ export default function ContestCalendar({
     if (isForceRefresh) {
       setInternalRefreshing(true);
     } else if (contests.length === 0) {
-      setLoading(true);
+      setInternalLoading(true);
     }
     setError(null);
 
@@ -114,17 +119,19 @@ export default function ContestCalendar({
       console.error('Error loading contests:', err);
       setError(err.message || 'Unable to load contest data. Please try again later.');
     } finally {
-      setLoading(false);
+      setInternalLoading(false);
       setInternalRefreshing(false);
     }
   }, [contests.length, onContestsUpdated, onRefreshTriggered]);
 
   useEffect(() => {
+    if (isControlled) return;
     if (!initialContests || initialContests.length === 0) {
       fetchContests(false);
     }
-  }, [fetchContests, initialContests]);
+  }, [fetchContests, initialContests, isControlled]);
 
+  const loading = isControlled ? Boolean(isExternalLoading) : internalLoading;
   const isCurrentlyRefreshing = isExternalRefreshing || internalRefreshing;
 
   // Filter contests locally by platform

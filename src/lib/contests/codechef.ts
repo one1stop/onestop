@@ -21,7 +21,7 @@ export async function fetchCodeChefContests(window?: RollingWindow): Promise<Nor
   const url = 'https://www.codechef.com/api/list/contests/all?sort_by=START&sorting_order=asc&offset=0&mode=premium';
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 15000);
+  const timeoutId = setTimeout(() => controller.abort(), 6500);
 
   try {
     const res = await fetch(url, {

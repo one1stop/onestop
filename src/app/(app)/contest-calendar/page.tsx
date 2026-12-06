@@ -61,6 +61,26 @@ export default function ContestCalendarPage() {
       const data = await contestRes.json();
       const list: CalendarContest[] = Array.isArray(data) ? data : (data.contests || []);
       setContests(list);
+      setLoading(false);
+
+      // If DB cache was stale (>30m), refresh silently in the background without blocking initial UI
+      if (!isManualRefresh && data?.isStale && list.length > 0) {
+        fetch('/api/contests?refresh=true')
+          .then((res) => (res.ok ? res.json() : null))
+          .then((freshData) => {
+            if (freshData) {
+              const freshList: CalendarContest[] = Array.isArray(freshData)
+                ? freshData
+                : (freshData.contests || []);
+              if (freshList.length > 0) {
+                setContests(freshList);
+              }
+            }
+          })
+          .catch(() => {
+            // Keep cached contests visible if background refresh fails
+          });
+      }
     } catch (err: any) {
       console.error('Error fetching contests:', err);
       setError(err.message || 'Unable to load contest schedule. Please try again.');
@@ -71,18 +91,10 @@ export default function ContestCalendarPage() {
   }, []);
 
   useEffect(() => {
-    // 1. Try to load user profile (non-blocking for calendar)
-    fetch('/api/auth/me')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((user) => {
-        if (user) setUserData(user);
-      })
-      .catch((err) => console.error('Error loading user profile:', err));
-
-    // 2. Initial contest load
+    // 1. Initial contest load
     loadContests(false);
 
-    // 3. Periodic frontend revalidation every 5 minutes (auto-discover new syncs)
+    // 2. Periodic frontend revalidation every 5 minutes (auto-discover new syncs)
     const interval = setInterval(() => {
       loadContests(false);
     }, 5 * 60 * 1000);
@@ -255,6 +267,7 @@ export default function ContestCalendarPage() {
           initialContests={contests}
           onContestsUpdated={handleContestsUpdated}
           onRefreshTriggered={() => loadContests(true)}
+          isExternalLoading={loading}
           isExternalRefreshing={refreshing}
         />
       </main>

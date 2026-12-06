@@ -226,16 +226,14 @@ export async function syncContestsToDatabase(force = false): Promise<SyncStats> 
         let inserted = 0;
         let updated = 0;
 
-        for (const contest of item.contests) {
-          stats.totalProcessed++;
-
-          try {
-            const updateRes = await Contest.updateOne(
-              {
+        if (item.contests.length > 0) {
+          const bulkOps = item.contests.map((contest) => ({
+            updateOne: {
+              filter: {
                 platform: contest.platform,
                 contestId: contest.contestId,
               },
-              {
+              update: {
                 $set: {
                   name: contest.name,
                   startTime: contest.startTime,
@@ -246,20 +244,18 @@ export async function syncContestsToDatabase(force = false): Promise<SyncStats> 
                   lastUpdated: now,
                 },
               },
-              { upsert: true }
-            );
+              upsert: true,
+            },
+          }));
 
-            if (updateRes.upsertedCount > 0) {
-              inserted++;
-            } else {
-              updated++;
-            }
-            stats.totalUpserted++;
+          try {
+            const bulkRes = await Contest.bulkWrite(bulkOps, { ordered: false });
+            inserted = bulkRes.upsertedCount || 0;
+            updated = (bulkRes.matchedCount || 0);
+            stats.totalProcessed += item.contests.length;
+            stats.totalUpserted += inserted + updated;
           } catch (dbErr: any) {
-            console.error(
-              `[Contest Sync] Failed to upsert contest ${contest.platform}:${contest.contestId}:`,
-              dbErr.message || dbErr
-            );
+            console.error(`[Contest Sync] Bulk upsert error for ${item.platform}:`, dbErr.message || dbErr);
           }
         }
 
@@ -314,23 +310,49 @@ export async function syncContestsToDatabase(force = false): Promise<SyncStats> 
 }
 
 /**
+ * Inspect MongoDB directly for contest count, freshness, and latest sync timestamp.
+ * Works reliably across stateless serverless cold starts (e.g. Vercel).
+ */
+export async function getContestWindowFreshness(): Promise<{
+  inWindowCount: number;
+  isStale: boolean;
+  lastUpdated: Date | null;
+}> {
+  await connectToDatabase();
+  const now = new Date();
+  const window = calculateRollingWindow(now);
+
+  const [inWindowCount, latestDoc] = await Promise.all([
+    Contest.countDocuments({
+      startTime: { $gte: window.windowStart, $lte: window.windowEnd },
+    }),
+    Contest.findOne({
+      startTime: { $gte: window.windowStart, $lte: window.windowEnd },
+    })
+      .sort({ lastUpdated: -1 })
+      .select('lastUpdated')
+      .lean<{ lastUpdated?: Date }>(),
+  ]);
+
+  const intervalMinutes = parseInt(process.env.CONTEST_SYNC_INTERVAL_MINUTES || '30', 10) || 30;
+  const intervalMs = intervalMinutes * 60 * 1000;
+  const dbLastUpdated = latestDoc?.lastUpdated ? new Date(latestDoc.lastUpdated) : null;
+  const effectiveLastSync = dbLastUpdated || syncState.lastSyncTime;
+  const isStale = !effectiveLastSync || now.getTime() - effectiveLastSync.getTime() > intervalMs;
+
+  if (dbLastUpdated && (!syncState.lastSyncTime || dbLastUpdated > syncState.lastSyncTime)) {
+    syncState.lastSyncTime = dbLastUpdated;
+  }
+
+  return { inWindowCount, isStale, lastUpdated: effectiveLastSync };
+}
+
+/**
  * Checks if contest data is stale or if no contests exist within the rolling window, and triggers a sync if needed.
  */
 export async function ensureFreshContests(): Promise<boolean> {
   try {
-    await connectToDatabase();
-    const now = new Date();
-    const window = calculateRollingWindow(now);
-
-    // Check if there are contests in the database within the rolling window
-    const inWindowCount = await Contest.countDocuments({
-      startTime: { $gte: window.windowStart, $lte: window.windowEnd },
-    });
-
-    // Configurable sync interval (default 30 minutes)
-    const intervalMinutes = parseInt(process.env.CONTEST_SYNC_INTERVAL_MINUTES || '30', 10) || 30;
-    const intervalMs = intervalMinutes * 60 * 1000;
-    const isStale = !syncState.lastSyncTime || now.getTime() - syncState.lastSyncTime.getTime() > intervalMs;
+    const { inWindowCount, isStale } = await getContestWindowFreshness();
 
     if (inWindowCount === 0 || isStale) {
       console.log(`[Contest Sync] Auto-sync triggered: inWindowCount=${inWindowCount}, isStale=${isStale}`);
@@ -374,8 +396,12 @@ export function initContestScheduler(): void {
   syncState.schedulerInterval.unref?.();
 }
 
-// Auto-initialize scheduler on module import in server runtime (skip during Next.js production build)
-if (typeof window === 'undefined' && process.env.NEXT_PHASE !== 'phase-production-build') {
+// Auto-initialize scheduler only on long-lived Node servers (skip Next.js build and serverless Vercel)
+if (
+  typeof window === 'undefined' &&
+  process.env.NEXT_PHASE !== 'phase-production-build' &&
+  !process.env.VERCEL
+) {
   initContestScheduler();
 }
 

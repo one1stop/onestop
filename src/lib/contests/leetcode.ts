@@ -31,7 +31,7 @@ export async function fetchLeetCodeContests(window?: RollingWindow): Promise<Nor
 
   console.log(`[LeetCode Sync] Starting fetch from GraphQL API. Target window: ${effectiveWindow.windowStart.toISOString()} to ${effectiveWindow.windowEnd.toISOString()}`);
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 15000);
+  const timeoutId = setTimeout(() => controller.abort(), 6500);
 
   try {
     const res = await fetch(LEETCODE_GQL_URL, {

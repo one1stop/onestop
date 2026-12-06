@@ -20,7 +20,7 @@ export async function fetchCodeforcesContests(window?: RollingWindow): Promise<N
   const url = 'https://codeforces.com/api/contest.list?gym=false';
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 15000);
+  const timeoutId = setTimeout(() => controller.abort(), 6500);
 
   try {
     const res = await fetch(url, {

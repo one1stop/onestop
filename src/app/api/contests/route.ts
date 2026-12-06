@@ -1,7 +1,15 @@
 import { NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/db';
 import Contest from '@/models/Contest';
-import { syncContestsToDatabase, ensureFreshContests, getContestSyncMetadata, calculateRollingWindow } from '@/lib/contests';
+import {
+  syncContestsToDatabase,
+  getContestWindowFreshness,
+  getContestSyncMetadata,
+  calculateRollingWindow,
+} from '@/lib/contests';
+
+export const dynamic = 'force-dynamic';
+export const maxDuration = 30;
 
 export async function GET(request: Request) {
   try {
@@ -14,12 +22,21 @@ export async function GET(request: Request) {
     const toParam = searchParams.get('to');
     const shouldForceRefresh = searchParams.get('refresh') === 'true';
 
-    // 1. If explicit refresh requested, trigger a sync first
+    let isStale = false;
+    let dbLastUpdated: Date | null = null;
+
+    // 1. Sync only when explicitly requested or when the DB rolling window is completely empty
     if (shouldForceRefresh) {
       await syncContestsToDatabase(true);
     } else {
-      // Otherwise ensure contests are fresh within the rolling window
-      await ensureFreshContests();
+      const freshness = await getContestWindowFreshness();
+      isStale = freshness.isStale;
+      dbLastUpdated = freshness.lastUpdated;
+
+      if (freshness.inWindowCount === 0) {
+        await syncContestsToDatabase();
+        isStale = false;
+      }
     }
 
     const now = new Date();
@@ -102,6 +119,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({
       success: true,
+      isStale,
       window: {
         start: window.windowStart.toISOString(),
         end: window.windowEnd.toISOString(),
@@ -109,7 +127,7 @@ export async function GET(request: Request) {
       contests: formattedContests,
       counts,
       nextMatchup,
-      lastSyncedAt: syncMeta.lastSyncTime?.toISOString() || new Date().toISOString(),
+      lastSyncedAt: (dbLastUpdated || syncMeta.lastSyncTime)?.toISOString() || new Date().toISOString(),
     });
   } catch (error: any) {
     console.error('[Contest API] Error fetching contests from database:', error);
