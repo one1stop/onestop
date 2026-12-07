@@ -186,6 +186,21 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
+.custom-fullcalendar-container .fc .fc-view-harness {
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+}
+
+.custom-fullcalendar-container .fc .fc-dayGridMonth-view,
+.custom-fullcalendar-container .fc .fc-timeGridWeek-view {
+  min-width: 760px;
+}
+
+.custom-fullcalendar-container .fc .fc-timeGridDay-view {
+  min-width: 100%;
+}
+
 @media (max-width: 1024px) {
   .custom-fullcalendar-container .fc .fc-toolbar-title {
     font-size: 1.075rem;

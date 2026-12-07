@@ -437,7 +437,7 @@ export default function ContestCalendar({
             )}
           </div>
         ) : (
-          /* FullCalendar Wrapper with Dark UI Styles + Native dayMinWidth Horizontal Scroll */
+          /* FullCalendar Wrapper with Dark UI Styles + CSS Horizontal Scrollbar */
           <div className="custom-fullcalendar-container w-full min-h-[460px] sm:min-h-[540px] lg:min-h-[640px]">
             <FullCalendar
               ref={calendarRef}
@@ -450,7 +450,6 @@ export default function ContestCalendar({
               }}
               events={calendarEvents}
               eventClick={handleEventClick}
-              dayMinWidth={120}
               dayMaxEvents={isCompactScreen ? 2 : 3}
               height="auto"
               nowIndicator={true}
